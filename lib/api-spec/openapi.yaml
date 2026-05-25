@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Technical SEO Suite API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: robots
+    description: Robots.txt testing
+  - name: htaccess
+    description: .htaccess redirect testing
+  - name: sitemap
+    description: XML sitemap generation and validation
+  - name: hreflang
+    description: Hreflang tag testing
+  - name: serp
+    description: SERP snippet simulation
+  - name: schema
+    description: Schema markup generation
+  - name: blog
+    description: Blog posts
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +37,591 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /robots/analyze:
+    post:
+      operationId: analyzeRobots
+      tags: [robots]
+      summary: Analyze robots.txt content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RobotsInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RobotsResult"
+
+  /htaccess/analyze:
+    post:
+      operationId: analyzeHtaccess
+      tags: [htaccess]
+      summary: Analyze .htaccess redirect rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HtaccessInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HtaccessResult"
+
+  /sitemap/generate:
+    post:
+      operationId: generateSitemap
+      tags: [sitemap]
+      summary: Generate XML sitemap from URL list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SitemapInput"
+      responses:
+        "200":
+          description: Generated sitemap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SitemapResult"
+
+  /sitemap/validate:
+    post:
+      operationId: validateSitemap
+      tags: [sitemap]
+      summary: Validate an XML sitemap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SitemapValidateInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SitemapValidateResult"
+
+  /hreflang/analyze:
+    post:
+      operationId: analyzeHreflang
+      tags: [hreflang]
+      summary: Analyze hreflang tag implementation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HreflangInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HreflangResult"
+
+  /serp/preview:
+    post:
+      operationId: previewSerp
+      tags: [serp]
+      summary: Generate SERP snippet preview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SerpInput"
+      responses:
+        "200":
+          description: SERP preview data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SerpResult"
+
+  /schema/generate:
+    post:
+      operationId: generateSchema
+      tags: [schema]
+      summary: Generate JSON-LD schema markup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchemaInput"
+      responses:
+        "200":
+          description: Generated schema markup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaResult"
+
+  /schema/validate:
+    post:
+      operationId: validateSchema
+      tags: [schema]
+      summary: Validate JSON-LD schema markup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchemaValidateInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaValidateResult"
+
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List all blog posts
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of blog posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogPost"
+
+  /blog/{slug}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get a single blog post
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+
+  /blog/stats/summary:
+    get:
+      operationId: getBlogStats
+      tags: [blog]
+      summary: Get blog statistics and category counts
+      responses:
+        "200":
+          description: Blog stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogStats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    RobotsInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          description: The full robots.txt content to analyze
+        testUrl:
+          type: ["string", "null"]
+          description: Optional URL to test against the robots.txt rules
+
+    RobotsRule:
+      type: object
+      required: [userAgent, rules]
+      properties:
+        userAgent:
+          type: string
+        rules:
+          type: array
+          items:
+            type: object
+            required: [directive, path]
+            properties:
+              directive:
+                type: string
+              path:
+                type: string
+        crawlDelay:
+          type: ["number", "null"]
+
+    RobotsResult:
+      type: object
+      required: [valid, rules, issues, sitemaps]
+      properties:
+        valid:
+          type: boolean
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/RobotsRule"
+        sitemaps:
+          type: array
+          items:
+            type: string
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        testUrlResult:
+          type: ["object", "null"]
+          properties:
+            allowed:
+              type: boolean
+            matchedRule:
+              type: ["string", "null"]
+            userAgent:
+              type: ["string", "null"]
+
+    HtaccessInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          description: The .htaccess file content
+        testUrl:
+          type: ["string", "null"]
+
+    RedirectRule:
+      type: object
+      required: [type, from, to, statusCode]
+      properties:
+        type:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        statusCode:
+          type: integer
+        flags:
+          type: array
+          items:
+            type: string
+
+    HtaccessResult:
+      type: object
+      required: [valid, redirects, issues]
+      properties:
+        valid:
+          type: boolean
+        redirects:
+          type: array
+          items:
+            $ref: "#/components/schemas/RedirectRule"
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        testUrlResult:
+          type: ["object", "null"]
+          properties:
+            matchedRule:
+              type: ["object", "null"]
+            finalDestination:
+              type: ["string", "null"]
+
+    SitemapEntry:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        lastmod:
+          type: ["string", "null"]
+        changefreq:
+          type: ["string", "null"]
+        priority:
+          type: ["number", "null"]
+
+    SitemapInput:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/SitemapEntry"
+        sitemapIndexUrl:
+          type: ["string", "null"]
+
+    SitemapResult:
+      type: object
+      required: [xml, urlCount]
+      properties:
+        xml:
+          type: string
+        urlCount:
+          type: integer
+
+    SitemapValidateInput:
+      type: object
+      required: [xml]
+      properties:
+        xml:
+          type: string
+
+    SitemapValidateResult:
+      type: object
+      required: [valid, urlCount, issues]
+      properties:
+        valid:
+          type: boolean
+        urlCount:
+          type: integer
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/SitemapEntry"
+
+    HreflangTag:
+      type: object
+      required: [lang, url]
+      properties:
+        lang:
+          type: string
+        url:
+          type: string
+        region:
+          type: ["string", "null"]
+
+    HreflangInput:
+      type: object
+      required: [tags]
+      properties:
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/HreflangTag"
+        pageUrl:
+          type: ["string", "null"]
+
+    HreflangResult:
+      type: object
+      required: [valid, tags, issues, hasXDefault]
+      properties:
+        valid:
+          type: boolean
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/HreflangTag"
+        hasXDefault:
+          type: boolean
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        languageCoverage:
+          type: array
+          items:
+            type: string
+
+    SerpInput:
+      type: object
+      required: [title, description, url]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        favicon:
+          type: ["string", "null"]
+        breadcrumbs:
+          type: ["array", "null"]
+          items:
+            type: string
+        isMobile:
+          type: boolean
+
+    SerpResult:
+      type: object
+      required: [titleLength, descriptionLength, urlLength, titleStatus, descriptionStatus, warnings]
+      properties:
+        titleLength:
+          type: integer
+        descriptionLength:
+          type: integer
+        urlLength:
+          type: integer
+        titleStatus:
+          type: string
+          enum: [optimal, too_short, too_long]
+        descriptionStatus:
+          type: string
+          enum: [optimal, too_short, too_long]
+        warnings:
+          type: array
+          items:
+            type: string
+        truncatedTitle:
+          type: ["string", "null"]
+        truncatedDescription:
+          type: ["string", "null"]
+
+    SchemaInput:
+      type: object
+      required: [type, data]
+      properties:
+        type:
+          type: string
+          description: Schema.org type (Article, Product, Organization, FAQPage, BreadcrumbList, LocalBusiness, Person, Event, Review)
+        data:
+          type: object
+          additionalProperties: true
+
+    SchemaResult:
+      type: object
+      required: [jsonLd, type]
+      properties:
+        jsonLd:
+          type: string
+        type:
+          type: string
+
+    SchemaValidateInput:
+      type: object
+      required: [jsonLd]
+      properties:
+        jsonLd:
+          type: string
+
+    SchemaValidateResult:
+      type: object
+      required: [valid, type, issues]
+      properties:
+        valid:
+          type: boolean
+        type:
+          type: ["string", "null"]
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        properties:
+          type: array
+          items:
+            type: object
+            required: [name, present, required]
+            properties:
+              name:
+                type: string
+              present:
+                type: boolean
+              required:
+                type: boolean
+
+    Issue:
+      type: object
+      required: [severity, message]
+      properties:
+        severity:
+          type: string
+          enum: [error, warning, info]
+        message:
+          type: string
+        line:
+          type: ["integer", "null"]
+
+    BlogPost:
+      type: object
+      required: [id, slug, title, excerpt, content, category, author, publishedAt, readingTime, tags]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        author:
+          type: string
+        publishedAt:
+          type: string
+        readingTime:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        featured:
+          type: boolean
+
+    BlogStats:
+      type: object
+      required: [totalPosts, categories, recentPosts]
+      properties:
+        totalPosts:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: object
+            required: [name, count]
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+        recentPosts:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlogPost"
